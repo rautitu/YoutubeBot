@@ -466,9 +466,13 @@ async def on_ready():
     print(f'logged in successfully as {bot.user.name}')
 
 async def notify_about_failure(ctx: commands.Context, err: yt_dlp.utils.DownloadError):
+    # remove shell colors for discord message
+    sanitized = re.compile(r'\x1b[^m]*m').sub('', err.msg).strip()
+    if 'not a bot' in sanitized:
+        # temporary YouTube bot check; the full error is already in the container logs
+        await ctx.send('YouTube blocked the search temporarily, please try again later')
+        return
     if BOT_REPORT_DL_ERROR:
-        # remove shell colors for discord message
-        sanitized = re.compile(r'\x1b[^m]*m').sub('', err.msg).strip()
         if sanitized[0:5].lower() == "error":
             # if message starts with error, strip it to avoid being redundant
             sanitized = sanitized[5:].strip(" :")
